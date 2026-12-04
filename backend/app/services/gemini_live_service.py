@@ -1,6 +1,8 @@
+import base64
 import json
 from fastapi import WebSocket
 from google import genai
+from google.genai import types
 from app.core.config import settings
 
 class GeminiLiveSession:
@@ -16,7 +18,8 @@ class GeminiLiveSession:
             await self.websocket.send_text(json.dumps({"type": "error", "message": "Installed Google Gen AI SDK does not expose the Live API"}))
             return
         try:
-            async with self.client.aio.live.connect(model=settings.gemini_live_model) as session:
+            config = types.LiveConnectConfig(response_modalities=["AUDIO"])
+            async with self.client.aio.live.connect(model=settings.gemini_live_model, config=config) as session:
                 while True:
                     message = await self.websocket.receive()
                     if message["type"] == "websocket.disconnect":
@@ -24,18 +27,34 @@ class GeminiLiveSession:
                     if "text" in message:
                         payload = json.loads(message["text"])
                         if payload.get("type") == "audio" and payload.get("data"):
-                            await session.send(
-                                {"realtime_input": {"audio": {"mime_type": "audio/pcm", "data": payload["data"]}}}
+                            await session.send_realtime_input(
+                                audio=types.Blob(
+                                    data=base64.b64decode(payload["data"]),
+                                    mime_type="audio/pcm;rate=16000",
+                                )
                             )
                     if "bytes" in message:
-                        await session.send(
-                            {"realtime_input": {"audio": {"mime_type": "audio/pcm", "data": message["bytes"]}}}
+                        await session.send_realtime_input(
+                            audio=types.Blob(
+                                data=message["bytes"],
+                                mime_type="audio/pcm;rate=16000",
+                            )
                         )
                     async for response in session.receive():
-                        if getattr(response, "data", None):
-                            await self.websocket.send_bytes(response.data)
-                        text = getattr(response, "text", None)
-                        if text:
-                            await self.websocket.send_text(json.dumps({"type": "transcript", "text": text}))
+                        server_content = getattr(response, "server_content", None)
+                        if not server_content:
+                            continue
+                        input_transcription = getattr(server_content, "input_transcription", None)
+                        if input_transcription and getattr(input_transcription, "text", None):
+                            await self.websocket.send_text(json.dumps({"type": "input_transcript", "text": input_transcription.text}))
+                        output_transcription = getattr(server_content, "output_transcription", None)
+                        if output_transcription and getattr(output_transcription, "text", None):
+                            await self.websocket.send_text(json.dumps({"type": "transcript", "text": output_transcription.text}))
+                        model_turn = getattr(server_content, "model_turn", None)
+                        if model_turn:
+                            for part in getattr(model_turn, "parts", []) or []:
+                                inline_data = getattr(part, "inline_data", None)
+                                if inline_data and getattr(inline_data, "data", None):
+                                    await self.websocket.send_bytes(inline_data.data)
         except Exception as exc:
             await self.websocket.send_text(json.dumps({"type": "error", "message": f"Gemini Live unavailable: {exc}"}))

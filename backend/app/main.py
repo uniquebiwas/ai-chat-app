@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.core.security import create_access_token
 from app.db.session import engine
 from app.db.base import Base
-from app.api.routes import profile, knowledge, documents, memories, conversations, chat, dashboard, settings, voice, health
+from app.api.routes import profile, knowledge, documents, memories, conversations, chat, dashboard, settings as settings_routes, voice, health
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -34,7 +34,7 @@ app.include_router(memories.router, prefix="/api/v1")
 app.include_router(conversations.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1")
 app.include_router(dashboard.router, prefix="/api/v1")
-app.include_router(settings.router, prefix="/api/v1")
+app.include_router(settings_routes.router, prefix="/api/v1")
 app.include_router(voice.router, prefix="/api/v1")
 
 class LoginRequest(BaseModel):
