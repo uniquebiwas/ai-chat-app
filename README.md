@@ -39,8 +39,8 @@ Database data persists in the `postgres_data` named volume.
 
 Text and live voice models are independent:
 
-- `GEMINI_TEXT_MODEL=gemini-2.5-flash`
-- `GEMINI_LIVE_MODEL=gemini-live-2.5-flash-native-audio`
+- `GEMINI_TEXT_MODEL=gemini-3.5-flash-lite`
+- `GEMINI_LIVE_MODEL=gemini-4-live`
 - `GEMINI_EMBEDDING_MODEL=gemini-embedding-001`
 - `EMBEDDING_DIMENSIONS=3072`
 
@@ -54,7 +54,20 @@ Model availability varies by API account and region. The application reports una
 - Grounded Gemini chat with retrieved documents and personal facts
 - Persistent conversations and messages
 - Backend-proxy WebSocket voice using Gemini Live when supported by the configured SDK/model
-- React dashboard with text chat and voice controls
+- Mobile-style Home, Voice, Knowledge, and Journal navigation
+- Voice answers grounded in saved personal information, with general model answers in visitor mode
+- Nepal-local-date voice journal memories; today/yesterday questions retrieve only matching-day memories
+- Separate daily update and visitor modes
+
+### Voice assistant controls
+
+Open **Voice Assistant** and choose a mode before starting:
+
+- **My assistant** answers personal questions only from saved profile, memories, knowledge, and indexed documents. Say “remember …” to save an explicit personal note.
+- **Log my day** automatically saves each completed spoken update as a dated memory, categorized as a plan, interest, or daily update. Use this mode to share what you did, what you plan to do, or what you are interested in.
+- **Talk with someone** speaks naturally in first person as Biwas, starts in Nepali, and then follows the visitor's language. It answers personal questions from saved information, general questions from model knowledge, and says it will get back to the visitor when a personal detail is missing. It does not save visitor speech.
+
+Select **Start conversation**, allow microphone access, and wait for **Listening**. Use **Mute microphone** to pause sending your voice, and **Unmute microphone** to resume. **End conversation** closes the session and releases the microphone. The orb is still while idle and animates only during an active conversation. On mobile, use the bottom tabs; upload documents from the **Documents** button in Knowledge.
 
 ## Document Upload
 

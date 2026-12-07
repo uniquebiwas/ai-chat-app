@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     owner_password: str = ""
     access_token_expire_minutes: int = 1440
     google_api_key: str = ""
-    gemini_text_model: str = "gemini-2.5-flash"
+    gemini_text_model: str = "gemini-3.5-flash-lite"
     gemini_live_model: str = "gemini-4-live"
     gemini_embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = 3072
